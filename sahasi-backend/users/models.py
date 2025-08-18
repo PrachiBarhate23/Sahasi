@@ -30,3 +30,42 @@ class Location(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.latitude}, {self.longitude}"
+    
+
+class SafePlace(models.Model):
+    CATEGORY_CHOICES = [
+        ("police", "Police Station"),
+        ("hospital", "Hospital"),
+        ("shelter", "Shelter"),
+        ("other", "Other"),
+    ]
+
+    name = models.CharField(max_length=200)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES)
+    address = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.category})"
+    
+# users/models.py
+
+class ChatMessage(models.Model):
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sent_messages"
+    )
+    receiver = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="received_messages"
+    )
+    message = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-timestamp"]
+
+    def __str__(self):
+        return f"From {self.sender.username} to {self.receiver.username}: {self.message[:30]}"

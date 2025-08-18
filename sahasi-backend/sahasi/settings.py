@@ -2,6 +2,7 @@
 from pathlib import Path
 from decouple import config, Csv
 from datetime import timedelta
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -22,6 +23,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",  # for logout/blacklist
     "corsheaders",
+    "channels",
 
     # Local apps
     "users",
@@ -57,17 +59,26 @@ TEMPLATES = [
 WSGI_APPLICATION = "sahasi.wsgi.application"
 ASGI_APPLICATION = "sahasi.asgi.application"
 
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer"
+    }
+}
+
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": config("DB_NAME"),
         "USER": config("DB_USER"),
         "PASSWORD": config("DB_PASSWORD"),
-        "HOST": config("DB_HOST", default="127.0.0.1"),
+        "HOST": config("DB_HOST", default="localhost"),
         "PORT": config("DB_PORT", default=5432, cast=int),
     }
 }
 
+if os.environ.get("DOCKER_ENV", False):
+    DATABASES["default"]["HOST"] = "db" 
 AUTH_USER_MODEL = "users.User"
 
 REST_FRAMEWORK = {

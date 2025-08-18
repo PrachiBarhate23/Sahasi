@@ -7,8 +7,8 @@ from .serializers import RegisterSerializer, UserSerializer, ChangePasswordSeria
 from .models import TrustedContact
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.shortcuts import get_object_or_404
-from .models import Location
-from .serializers import LocationSerializer
+from .models import Location, SafePlace, ChatMessage    # updated import
+from .serializers import LocationSerializer, SafePlaceSerializer, ChatMessageSerializer
 
 
 
@@ -87,3 +87,31 @@ class CurrentLocationView(APIView):
         serializer = LocationSerializer(location)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+class SafePlaceViewSet(viewsets.ModelViewSet):
+    queryset = SafePlace.objects.all().order_by("-created_at")
+    serializer_class = SafePlaceSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    # Optional: filter safe places by category
+    def list(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        category = request.query_params.get("category")
+        if category:
+            queryset = queryset.filter(category=category)
+        return Response(SafePlaceSerializer(queryset, many=True).data)
+    
+
+class ChatMessageViewSet(viewsets.ModelViewSet):
+    serializer_class = ChatMessageSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return ChatMessage.objects.filter(sender=user) | ChatMessage.objects.filter(receiver=user)
+
+    def perform_create(self, serializer):
+        receiver_id = self.request.data.get("receiver_id")
+        if not receiver_id:
+            raise serializers.ValidationError({"receiver_id": "Receiver ID required"})
+        receiver = get_object_or_404(User, id=receiver_id)
+        serializer.save(sender=self.request.user, receiver=receiver)

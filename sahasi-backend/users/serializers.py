@@ -1,8 +1,8 @@
 # users/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import TrustedContact
-from .models import Location
+from .models import TrustedContact, Location, SafePlace 
+from .models import ChatMessage
 
 User = get_user_model()
 
@@ -43,3 +43,20 @@ class LocationSerializer(serializers.ModelSerializer):
         model = Location
         fields = ["id", "latitude", "longitude", "timestamp"]
         read_only_fields = ["id", "timestamp"]
+
+class SafePlaceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SafePlace
+        fields = ["id", "name", "latitude", "longitude", "category", "address", "created_at"]
+        read_only_fields = ["id", "created_at"]
+
+
+
+class ChatMessageSerializer(serializers.ModelSerializer):
+    sender = serializers.ReadOnlyField(source="sender.username")
+    receiver = serializers.ReadOnlyField(source="receiver.username")
+
+    class Meta:
+        model = ChatMessage
+        fields = ["id", "sender", "receiver", "message", "timestamp", "is_read"]
+        read_only_fields = ["id", "timestamp", "is_read", "sender", "receiver"]

@@ -1,11 +1,13 @@
 # users/urls.py
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import (RegisterView, MeView, ChangePasswordView, TrustedContactViewSet, LogoutView, UpdateLocationView, CurrentLocationView 
+from .views import (RegisterView, MeView, ChangePasswordView, TrustedContactViewSet, LogoutView, UpdateLocationView, CurrentLocationView,SafePlaceViewSet,ChatMessageViewSet
 )
 
 router = DefaultRouter()
 router.register(r"trusted-contacts", TrustedContactViewSet, basename="trustedcontacts")
+router.register(r"safe-places", SafePlaceViewSet, basename="safeplaces")
+router.register(r"chat", ChatMessageViewSet, basename="chat")
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
